@@ -1,16 +1,16 @@
 # Who Depends on Dual Credit?
 
-A lookup tool showing how much each U.S. college relies on dual credit students (high school students taking college courses for credit) and how much its state’s public high school junior and senior population is projected to change. Built for the session *Who Depends on Dual Credit? Mapping Institutional Exposure as High School Cohorts Shrink* at the WICHE Academic Partnerships Annual Meeting, Denver, April 2027.
+A lookup tool showing how much each U.S. college and university relies on dual credit students (high school students taking college courses for credit) and how much its state’s public high school junior and senior population is projected to change. Built for the session *Who Depends on Dual Credit? Mapping Institutional Exposure as High School Cohorts Shrink* at the WICHE Academic Partnerships Annual Meeting, Denver, April 2027.
 
 **Live page:** https://gsharpokie.github.io/dualcredit/
 
 ## What it shows
 
-For each of the 2,391 colleges that reported dual credit students in 2024–25:
+For each of the 2,391 colleges and universities that reported dual credit students in 2024–25:
 
-- Dual credit students and their share of all undergraduates, with the college’s percentile and its rank in its state.
+- Dual credit students and their share of all undergraduates, with the institution’s percentile and its rank in its state.
 - The state’s projected change in public 11th- and 12th-grade enrollment to 2030–31 and 2035–36.
-- How many dual credit students the college would gain or lose by then if participation holds steady.
+- How many dual credit students the institution would gain or lose by then if participation holds steady.
 - Dual credit counts reported in 2022–23, 2023–24 and 2024–25.
 
 The page explains what the numbers can and can’t tell you. They show exposure, not a forecast.
@@ -21,7 +21,7 @@ The page explains what the numbers can and can’t tell you. They show exposure,
 - Source: Western Interstate Commission for Higher Education, Knocking at the College Door: Projections of High School Graduates, 2024, www.wiche.edu/knocking.
 - NCES Common Core of Data, used to check the projections.
 
-`data.csv` has every college’s figures.
+`data.csv` has every institution’s figures.
 
 ## Accessibility
 
