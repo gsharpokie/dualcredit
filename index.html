@@ -48,6 +48,7 @@ input[type=search], select { width: 100%; font: inherit; padding: .55rem .65rem;
 #results button { width: 100%; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; padding: .55rem .4rem; cursor: pointer; }
 #results button:hover { background: var(--paper); }
 #results .where { color: var(--muted); font-size: .9rem; }
+#sttable th[scope=row] { font-weight: 400; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .card h2 { margin-top: .2rem; }
 .card .sub { color: var(--muted); margin-top: -.3rem; }
@@ -97,11 +98,26 @@ main:focus { outline: none; }
         <select id="st"><option value="">All states</option></select>
       </div>
     </div>
+    <p id="stsum" class="note" hidden></p>
     <p id="status" role="status" aria-live="polite"></p>
     <ul id="results" aria-label="Matching institutions"></ul>
   </section>
 
   <section id="card" class="panel card" aria-live="polite" hidden></section>
+
+  <h2>By state</h2>
+  <p>Dual credit students as a share of all enrollment at every institution in the state, including institutions with no dual credit students. States with large online institutions, such as Arizona and Utah, have lower shares partly because those institutions enroll many students from other states.</p>
+  <details>
+    <summary>Show all states</summary>
+    <div style="overflow-x:auto">
+    <table id="sttable">
+      <caption class="visually-hidden">Dual credit students by state, 2024–25, with projected change in public high school juniors and seniors</caption>
+      <thead><tr><th scope="col">State</th><th scope="col" class="n">Dual credit students</th><th scope="col" class="n">Share of undergraduates</th><th scope="col" class="n">Share of all students</th><th scope="col" class="n">Change in public juniors and seniors to 2035–36</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </details>
+  <p><a href="states.csv" download>Download the state data (CSV)</a></p>
 
   <h2>What these numbers can and can’t tell you</h2>
   <ul>
@@ -155,6 +171,7 @@ main:focus { outline: none; }
 </div>
 
 <script src="data.js"></script>
+<script src="states.js"></script>
 <script>
 "use strict";
 const $ = (s) => document.querySelector(s);
@@ -168,6 +185,24 @@ const signedPct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).
 const round10 = (n) => Math.round(n / 10) * 10;
 const ordinal = (n) => { const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+// State summaries
+const ST = Object.fromEntries(STATES.map((r) => [r[0], {dual: r[1], ug: r[2], all: r[3], shUg: r[4], shAll: r[5], c31: r[6], c36: r[7], n: r[8]}]));
+function stateLine(st) {
+  const s = ST[st]; const el = $("#stsum");
+  if (!s) { el.hidden = true; return; }
+  el.textContent = `${stName(st)}: ${fmt(s.dual)} dual credit students at ${s.n} institutions in 2024–25, ${pct(s.shUg, 1)} of undergraduates and ${pct(s.shAll, 1)} of all students.` +
+    (s.c36 == null ? " No WICHE high school projections for this area." : ` Public juniors and seniors are projected to change ${signedPct(s.c36)} by 2035–36.`);
+  el.hidden = false;
+}
+{
+  const tb = $("#sttable tbody");
+  Object.keys(ST).sort((a, b) => stName(a).localeCompare(stName(b))).forEach((st) => {
+    const s = ST[st]; const tr = document.createElement("tr");
+    tr.innerHTML = `<th scope="row">${esc(stName(st))}</th><td class="n">${fmt(s.dual)}</td><td class="n">${pct(s.shUg, 1)}</td><td class="n">${pct(s.shAll, 1)}</td><td class="n">${s.c36 == null ? "No projection" : signedPct(s.c36)}</td>`;
+    tb.appendChild(tr);
+  });
+}
 
 // State list
 [...new Set(rows.map((r) => r.st))].sort((a, b) => stName(a).localeCompare(stName(b))).forEach((s) => {
@@ -235,7 +270,7 @@ function show(r) {
 
 let t;
 $("#q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(search, 120); });
-$("#st").addEventListener("change", search);
+$("#st").addEventListener("change", () => { stateLine($("#st").value); search(); });
 </script>
 </body>
 </html>

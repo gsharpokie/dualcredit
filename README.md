@@ -13,6 +13,8 @@ For each of the 2,391 colleges and universities that reported dual credit studen
 - How many dual credit students the institution would gain or lose by then if participation holds steady.
 - Dual credit counts reported in 2022–23, 2023–24 and 2024–25.
 
+A state table shows dual credit students as a share of all enrollment in each state.
+
 The page explains what the numbers can and can’t tell you. They show exposure, not a forecast.
 
 ## Data
@@ -21,7 +23,7 @@ The page explains what the numbers can and can’t tell you. They show exposure,
 - Source: Western Interstate Commission for Higher Education, Knocking at the College Door: Projections of High School Graduates, 2024, www.wiche.edu/knocking.
 - NCES Common Core of Data, used to check the projections.
 
-`data.csv` has every institution’s figures.
+`data.csv` has every institution’s figures, and `states.csv` has state totals: dual credit students as a share of undergraduate and of all 12-month enrollment, and the projected change in public juniors and seniors.
 
 ## Accessibility
 
