@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Depends on Dual Credit?</title>
+<meta name="description" content="Look up any U.S. college's reliance on dual credit students and its state's projected change in public high school juniors and seniors.">
+<style>
+/* Lookup tool for "Who Depends on Dual Credit?" (WICHE Academic Partnerships Annual Meeting, April 2027).
+   Layout: header, search + state filter, results list, institution card, what this can't show, method, sources,
+   data download, accessibility. */
+:root {
+  --link: #2f5d8a;
+  --paper: #f4f2ec; --surface: #ffffff; --ink: #2a2620; --muted: #645e54; --line: #ddd7cc;
+  --accent: #1b4da6; --warn: #8a2a12; --warnbg: #fbe9e3; --note: #8a5a00; --notebg: #fff4d6;
+  --focus: #b5541c;
+  --display: "Libre Franklin", "Segoe UI", system-ui, sans-serif;
+  --body: Aptos, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --link: #9cc3ea; --paper: #1b1a17; --surface: #25231f; --ink: #eeeae2; --muted: #b3ab9e; --line: #3d3a33;
+    --accent: #8fb3f0; --warn: #f3a58f; --warnbg: #3a221b; --note: #f0c76a; --notebg: #3a3018; --focus: #f0a070;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 1.0625rem; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+a { color: var(--link); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.2; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: .3rem 0 .6rem; }
+h2 { font-size: 1.35rem; margin: 2.2rem 0 .6rem; }
+h3 { font-size: 1.1rem; margin: 1.2rem 0 .4rem; }
+.kicker { font-size: .9rem; color: var(--muted); }
+.lede { font-size: 1.15rem; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; margin: 1rem 0; }
+label { font-weight: 600; display: block; margin-bottom: .25rem; }
+.controls { display: grid; grid-template-columns: 2fr 1fr; gap: .9rem; }
+@media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
+input[type=search], select { width: 100%; font: inherit; padding: .55rem .65rem; border: 1px solid var(--muted); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.hint { font-size: .9rem; color: var(--muted); margin: .25rem 0 0; }
+#status { font-size: .95rem; color: var(--muted); margin: .8rem 0 .3rem; }
+#results { list-style: none; padding: 0; margin: 0; max-height: 22rem; overflow-y: auto; border-top: 1px solid var(--line); }
+#results li { border-bottom: 1px solid var(--line); }
+#results button { width: 100%; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; padding: .55rem .4rem; cursor: pointer; }
+#results button:hover { background: var(--paper); }
+#results .where { color: var(--muted); font-size: .9rem; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.card h2 { margin-top: .2rem; }
+.card .sub { color: var(--muted); margin-top: -.3rem; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin: 1rem 0; }
+@media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; }
+.stat .big { font-family: var(--display); font-size: 1.7rem; font-weight: 700; display: block; }
+.stat .what { font-size: .95rem; }
+.stat .ctx { font-size: .88rem; color: var(--muted); display: block; margin-top: .2rem; }
+.flags { margin: .6rem 0; padding: 0; list-style: none; }
+.flags li { margin: .35rem 0; padding: .45rem .7rem; border-radius: 6px; font-size: .95rem; }
+.flag-on { background: var(--warnbg); color: var(--warn); border-left: 4px solid var(--warn); }
+.flag-off { background: var(--paper); color: var(--muted); border-left: 4px solid var(--line); }
+.note { background: var(--notebg); color: var(--ink); border-left: 4px solid var(--note); padding: .6rem .8rem; border-radius: 6px; font-size: .95rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { border-bottom: 1px solid var(--line); padding: .4rem .5rem; text-align: left; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+details { margin: .8rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+footer { font-size: .85rem; color: var(--muted); margin-top: 2.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.skip-link { position: absolute; left: .75rem; top: -4rem; z-index: 10000; padding: .55rem .9rem; background: #111; color: #fff; border-radius: 6px; font-weight: 600; text-decoration: none; outline: 3px solid #fff; }
+.skip-link:focus { top: .75rem; }
+main:focus { outline: none; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="wrap">
+  <header>
+    <div class="kicker">By Gwen Sharp · <a href="https://x.com/gsharpokie">@gsharpokie</a> · Data updated December 2026</div>
+    <h1>Who Depends on Dual Credit?</h1>
+    <p class="lede">High school students taking college courses now make up a large share of many colleges’ enrollment, and in most states the number of high school juniors and seniors is about to shrink. Look up a college to see how much it relies on dual credit and how much its state’s high school population is projected to change.</p>
+  </header>
+
+  <main id="main" tabindex="-1">
+  <section class="panel" aria-labelledby="find-h">
+    <h2 id="find-h" style="margin-top:0">Find a college</h2>
+    <div class="controls">
+      <div>
+        <label for="q">College name</label>
+        <input type="search" id="q" autocomplete="off" aria-describedby="q-hint" placeholder="e.g., Western Nevada College">
+        <p class="hint" id="q-hint">Type at least two letters. Results update as you type.</p>
+      </div>
+      <div>
+        <label for="st">State</label>
+        <select id="st"><option value="">All states</option></select>
+      </div>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <ul id="results" aria-label="Matching colleges"></ul>
+  </section>
+
+  <section id="card" class="panel card" aria-live="polite" hidden></section>
+
+  <h2>What these numbers can and can’t tell you</h2>
+  <ul>
+    <li><strong>They show exposure, not a forecast.</strong> The projected change assumes the share of high school students taking dual credit stays where it is. In recent years that share has been rising, and state policy, funding and each college’s own choices will shape what actually happens.</li>
+    <li><strong>The high school projections are statewide.</strong> A college that draws dual credit students from one region of its state, or from other states or online, may see a different change.</li>
+    <li><strong>Counts are headcounts, not credit hours or revenue.</strong> A college’s financial exposure can differ from its headcount exposure.</li>
+    <li><strong>The 2024–25 figures are a provisional federal release.</strong> A few colleges’ numbers may change when the revised release comes out.</li>
+    <li><strong>Year-to-year changes in a college’s dual credit count may reflect changes in how it reports</strong>, not only real growth or decline. This item was new to federal reporting in 2022–23.</li>
+  </ul>
+  <p>The best use of these numbers is as a starting point: compare them with your own records, then talk with your institutional research office and your K–12 partners about what they mean for you.</p>
+
+  <h2>How the numbers were made</h2>
+  <dl>
+    <dt><strong>Dual credit students</strong></dt>
+    <dd>High school students who took college courses for credit at the college during the year, counted once each (12-month unduplicated headcount), as reported to the U.S. Department of Education’s IPEDS. Credit-by-exam programs such as AP and IB are not included.</dd>
+    <dt><strong>Share of undergraduates</strong></dt>
+    <dd>Dual credit students divided by all undergraduates enrolled during the same 12 months. Dual credit students are counted within that total. The percentile compares the college with all 2,391 colleges that reported any dual credit students in 2024–25.</dd>
+    <dt><strong>Projected change in public high school juniors and seniors</strong></dt>
+    <dd>WICHE’s projected public-school 11th- plus 12th-grade enrollment in the state, compared with 2024–25. Private-school and homeschool students are not included. WICHE’s projections for 2023–24 and 2024–25 came within 1% of actual national counts.</dd>
+    <dt><strong>Change in dual credit students if participation holds steady</strong></dt>
+    <dd>The college’s 2024–25 dual credit count multiplied by its state’s projected change. It assumes the college draws from its state’s juniors and seniors in the same proportion as today.</dd>
+    <dt><strong>Top quarter and steepest quarter</strong></dt>
+    <dd>Colleges in the top quarter for reliance have dual credit students making up 27.9% or more of undergraduates. States in the steepest quarter are projected to lose 11.5% or more of their public juniors and seniors by 2035–36.</dd>
+  </dl>
+
+  <h2>Sources</h2>
+  <ul>
+    <li>U.S. Department of Education, National Center for Education Statistics, <a href="https://nces.ed.gov/ipeds/datacenter/DataFiles.aspx">Integrated Postsecondary Education Data System (IPEDS)</a>: 12-month enrollment, dual enrolled students (2022–23 and 2023–24 revised; 2024–25 provisional) and institutional characteristics (2025).</li>
+    <li>Source: Western Interstate Commission for Higher Education, Knocking at the College Door: Projections of High School Graduates, 2024, <a href="https://www.wiche.edu/knocking">www.wiche.edu/knocking</a>.</li>
+    <li>U.S. Department of Education, National Center for Education Statistics, <a href="https://nces.ed.gov/ccd/files.asp">Common Core of Data</a>, state membership by grade, 2022–23 to 2024–25 (used to check the projections).</li>
+  </ul>
+  <p><a href="data.csv" download>Download the data for every college (CSV)</a></p>
+
+  <details>
+    <summary>Accessibility information</summary>
+    <p>This page aims to meet <a href="https://www.w3.org/TR/WCAG21/">WCAG 2.1</a> Level AA, so it works for people who use screen readers, keyboards, or screen magnification.</p>
+    <ul>
+      <li>The search box, state list, results and links can be reached and used with a keyboard, and show a visible outline when selected.</li>
+      <li>Screen readers announce how many colleges match a search, and the details for a college when it is chosen.</li>
+      <li>Warnings are marked with words and a border, not color alone.</li>
+      <li>The page fits narrow phone screens without sideways scrolling, and it follows your device’s light or dark setting.</li>
+    </ul>
+    <p>I checked it in December 2026 with automated accessibility testing (axe-core) plus keyboard and small-screen checks. It hasn’t yet been tested by people who use screen readers every day, so there may be problems I haven’t caught. If something doesn’t work for you, please let me know by <a href="https://github.com/gsharpokie/dualcredit/issues">opening an issue on GitHub</a> (needs a free GitHub account).</p>
+  </details>
+  </main>
+
+  <footer>
+    <p>Created by Gwen Sharp (<a href="https://x.com/gsharpokie">@gsharpokie</a>) for the WICHE Academic Partnerships Annual Meeting, Denver, April 2027. Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Spot a mistake? <a href="https://github.com/gsharpokie/dualcredit/issues">Suggest a correction</a> (needs a free GitHub account).</p>
+    <p>How to cite this page: Sharp, Gwen. 2026. “Who Depends on Dual Credit?” Interactive web page. <a href="https://gsharpokie.github.io/dualcredit/">https://gsharpokie.github.io/dualcredit/</a></p>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const F = META.fields;
+const rows = DATA.map((r) => Object.fromEntries(F.map((k, i) => [k, r[i]])));
+const STATE_NAMES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaiʻi",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico",GU:"Guam",VI:"U.S. Virgin Islands",AS:"American Samoa",MP:"Northern Mariana Islands",MH:"Marshall Islands",PW:"Palau",FM:"Micronesia"};
+const stName = (s) => STATE_NAMES[s] || s;
+const fmt = (n) => n == null ? "not reported" : n.toLocaleString("en-US");
+const pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
+const signedPct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(1) + "%";
+const round10 = (n) => Math.round(n / 10) * 10;
+const ordinal = (n) => { const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+// State list
+[...new Set(rows.map((r) => r.st))].sort((a, b) => stName(a).localeCompare(stName(b))).forEach((s) => {
+  const o = document.createElement("option"); o.value = s; o.textContent = stName(s); $("#st").appendChild(o);
+});
+
+function search() {
+  const q = $("#q").value.trim().toLowerCase();
+  const st = $("#st").value;
+  const list = $("#results");
+  list.innerHTML = "";
+  if (q.length < 2 && !st) { $("#status").textContent = ""; return; }
+  let m = rows.filter((r) => (!st || r.st === st) && (q.length < 2 || (r.name + " " + r.city).toLowerCase().includes(q)));
+  const total = m.length;
+  m = m.slice(0, 60);
+  $("#status").textContent = total === 0 ? "No colleges match. Only colleges that reported dual credit students in 2024–25 are included."
+    : `${total} ${total === 1 ? "college matches" : "colleges match"}${total > 60 ? "; showing the first 60. Add more of the name to narrow the list" : ""}.`;
+  for (const r of m) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `${esc(r.name)} <span class="where">· ${esc(r.city)}, ${esc(stName(r.st))}</span>`;
+    b.addEventListener("click", () => show(r));
+    li.appendChild(b); list.appendChild(li);
+  }
+}
+
+function show(r) {
+  const c = $("#card");
+  const high = r.rel >= META.relCut;
+  const hasProj = r.c36 != null;
+  const steep = hasProj && r.c36 <= META.chgCut;
+  const ch36 = hasProj ? round10(r.d25 * r.c36) : null;
+  const ch31 = hasProj ? round10(r.d25 * r.c31) : null;
+  const chWord = (n) => n < 0 ? `about ${fmt(Math.abs(n))} fewer` : n > 0 ? `about ${fmt(n)} more` : "about the same number of";
+  let h = `<h2 id="card-h" tabindex="-1">${esc(r.name)}</h2>
+    <p class="sub">${esc(r.city)}, ${esc(stName(r.st))} · ${esc(r.group)}</p>
+    <div class="stats">
+      <div class="stat"><span class="big">${fmt(r.d25)}</span><span class="what">dual credit students, 2024–25</span>
+        <span class="ctx">out of ${fmt(r.ug)} undergraduates enrolled during the year</span></div>
+      <div class="stat"><span class="big">${pct(r.rel)}</span><span class="what">of undergraduates were dual credit students</span>
+        <span class="ctx">At or above ${pct(Math.min(r.relPct, 0.999))} of colleges with any dual credit students; ${ordinal(r.rankSt)} of ${r.nSt} in ${esc(stName(r.st))}</span></div>`;
+  if (hasProj) {
+    h += `<div class="stat"><span class="big">${signedPct(r.c36)}</span><span class="what">projected change in ${esc(stName(r.st))}’s public high school juniors and seniors, 2024–25 to 2035–36</span>
+        <span class="ctx">${signedPct(r.c31)} by 2030–31</span></div>
+      <div class="stat"><span class="big">${ch36 === 0 ? "No change" : (ch36 < 0 ? "−" : "+") + fmt(Math.abs(ch36))}</span><span class="what">dual credit students by 2035–36 if participation holds steady</span>
+        <span class="ctx">${chWord(ch31)}${ch31 === 0 ? "" : " students"} by 2030–31; the 2035–36 change equals ${pct(Math.abs(r.d25 * r.c36) / r.ug, 1)} of all undergraduates</span></div>`;
+  }
+  h += `</div><ul class="flags">
+      <li class="${high ? "flag-on" : "flag-off"}">${high ? "In the top quarter of colleges for reliance on dual credit (27.9% of undergraduates or more)." : "Not in the top quarter of colleges for reliance on dual credit."}</li>`;
+  if (hasProj) h += `<li class="${steep ? "flag-on" : "flag-off"}">${steep ? `${esc(stName(r.st))} is in the quarter of states with the steepest projected decline in public juniors and seniors (11.5% or more by 2035–36).` : `${esc(stName(r.st))} is not in the quarter of states with the steepest projected decline.`}</li>`;
+  h += `</ul>`;
+  if (!hasProj) h += `<p class="note">WICHE does not publish high school projections for ${esc(stName(r.st))}, so no projected change is shown.</p>`;
+  if (r.ug < 100) h += `<p class="note">This college has fewer than 100 undergraduates, so small changes in its count can move its percentages a lot.</p>`;
+  h += `<h3>Dual credit students reported in each year</h3>
+    <table><thead><tr><th scope="col">Year</th><th scope="col" class="n">Dual credit students</th></tr></thead><tbody>
+    <tr><td>2022–23</td><td class="n">${fmt(r.d23)}</td></tr>
+    <tr><td>2023–24</td><td class="n">${fmt(r.d24)}</td></tr>
+    <tr><td>2024–25 (provisional)</td><td class="n">${fmt(r.d25)}</td></tr></tbody></table>
+    <p class="hint">Changes between years may reflect changes in how the college reports dual credit students, not only real growth or decline.</p>`;
+  c.innerHTML = h;
+  c.hidden = false;
+  $("#card-h").focus();
+}
+
+let t;
+$("#q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(search, 120); });
+$("#st").addEventListener("change", search);
+</script>
+</body>
+</html>
